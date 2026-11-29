@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const i=document.getElementById('document'),l=document.getElementById('fileName');if(i&&l)i.addEventListener('change',()=>l.textContent=i.files.length?i.files[0].name:'No file selected');});
