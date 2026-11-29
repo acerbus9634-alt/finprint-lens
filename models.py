@@ -1,0 +1,47 @@
+from datetime import datetime
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
+class Document(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    filename=db.Column(db.String(255),nullable=False)
+    stored_name=db.Column(db.String(255),nullable=False,unique=True)
+    status=db.Column(db.String(40),default="uploaded")
+    created_at=db.Column(db.DateTime,default=datetime.utcnow)
+    extracted_pages=db.relationship("DocumentPage",cascade="all, delete-orphan",backref="document")
+    analysis=db.relationship("Analysis",cascade="all, delete-orphan",uselist=False,backref="document")
+class DocumentPage(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    document_id=db.Column(db.Integer,db.ForeignKey("document.id"),nullable=False)
+    page_number=db.Column(db.Integer,nullable=False)
+    text=db.Column(db.Text,default="")
+class Analysis(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    document_id=db.Column(db.Integer,db.ForeignKey("document.id"),nullable=False,unique=True)
+    document_type=db.Column(db.String(120),default="Unknown")
+    summary=db.Column(db.Text,default="")
+    risk_summary=db.Column(db.Text,default="")
+    mode=db.Column(db.String(40),default="demo")
+    created_at=db.Column(db.DateTime,default=datetime.utcnow)
+    clauses=db.relationship("Clause",cascade="all, delete-orphan",backref="analysis")
+class Clause(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    analysis_id=db.Column(db.Integer,db.ForeignKey("analysis.id"),nullable=False)
+    clause_type=db.Column(db.String(120),nullable=False)
+    risk_level=db.Column(db.String(20),nullable=False)
+    reason=db.Column(db.Text,default="")
+    exact_quote=db.Column(db.Text,nullable=False)
+    page_ref=db.Column(db.Integer,nullable=False)
+    suggested_action=db.Column(db.Text,default="")
+class ChatMessage(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    document_id=db.Column(db.Integer,db.ForeignKey("document.id"),nullable=False)
+    role=db.Column(db.String(20),nullable=False)
+    message=db.Column(db.Text,nullable=False)
+    citations=db.Column(db.Text,default="")
+    created_at=db.Column(db.DateTime,default=datetime.utcnow)
+class EmailDraft(db.Model):
+    id=db.Column(db.Integer,primary_key=True)
+    document_id=db.Column(db.Integer,db.ForeignKey("document.id"),nullable=False)
+    subject=db.Column(db.String(255),nullable=False)
+    body=db.Column(db.Text,nullable=False)
+    created_at=db.Column(db.DateTime,default=datetime.utcnow)
